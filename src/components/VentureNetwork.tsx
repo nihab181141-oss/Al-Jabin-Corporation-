@@ -19,6 +19,9 @@ interface VentureNetworkProps {
   onExploreAllVentures: () => void;
 }
 
+// Cinematic editorial easing curve
+const CINEMATIC_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 // Exact vertical centers (px) inside the 516px-tall desktop probability tree
 // 6 rows * 76px height + 5 gaps * 12px = 516px
 const TREE_HEIGHT = 516;
@@ -47,20 +50,28 @@ function MobileExpandedBranch({
   return (
     <motion.div
       key={venture.id}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.34, ease: CINEMATIC_EASE }}
       className="relative pl-3.5 sm:pl-7 mt-2.5 sm:mt-3 border-l-2 border-[#82E575] ml-1.5 sm:ml-4 space-y-2.5 sm:space-y-3"
     >
       {/* Level-2 Venture Overview Node */}
-      <div className="relative bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] p-4 sm:p-5">
+      <motion.div
+        initial={{ opacity: 0, x: 12, scale: 0.985 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        transition={{ duration: 0.38, delay: 0.04, ease: CINEMATIC_EASE }}
+        className="relative bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] p-4 sm:p-5"
+      >
         <span
           aria-hidden="true"
           className="absolute -left-3.5 sm:-left-7 top-7 w-3.5 sm:w-7 h-0.5 bg-[#82E575]"
         />
-        <span
+        <motion.span
           aria-hidden="true"
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.25, delay: 0.1, ease: CINEMATIC_EASE }}
           className="absolute -left-[19px] sm:-left-[33px] top-[23px] w-2.5 h-2.5 rounded-full bg-[#82E575] border-2 border-[#161616]"
         />
 
@@ -120,13 +131,20 @@ function MobileExpandedBranch({
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Level-2 Focus Area Sub-Branches */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
         {venture.focus.map((item, idx) => (
-          <div
+          <motion.div
             key={item.title}
+            initial={{ opacity: 0, x: 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{
+              duration: 0.32,
+              delay: 0.1 + idx * 0.055,
+              ease: CINEMATIC_EASE,
+            }}
             className="relative bg-[#FFFDF6] text-[#161616] rounded-xl border border-[#161616]/15 px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2.5"
           >
             <span
@@ -148,7 +166,7 @@ function MobileExpandedBranch({
             <span className="font-mono-label text-[10px] sm:text-[11px] text-[#004C41] shrink-0">
               {venture.number}.{idx + 1}
             </span>
-          </div>
+          </motion.div>
         ))}
       </div>
     </motion.div>
@@ -213,8 +231,12 @@ export function VentureNetwork({
           </button>
         </div>
 
-        {/* Architectural Probability Tree Canvas */}
-        <div
+        {/* Architectural Probability Tree Canvas (Target Element) */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: CINEMATIC_EASE }}
           className="rounded-2xl sm:rounded-3xl border border-[#FFFDF6]/15 bg-[#161616] p-3.5 sm:p-7 lg:p-8"
           style={{
             backgroundImage:
@@ -234,14 +256,26 @@ export function VentureNetwork({
                 STAGE 01 · SIX VENTURE BRANCHES
               </div>
               <div className="w-[56px] xl:w-[88px] shrink-0" />
-              <div className="flex-1 min-w-0">
-                STAGE 02 · OUTCOME &amp; BUSINESS FOCUS LEAVES
+              <div className="flex-1 min-w-0 transition-colors duration-300">
+                {activeVenture ? (
+                  <span className="text-[#82E575]">
+                    STAGE 02 · {activeVenture.name.toUpperCase()} OUTCOMES
+                  </span>
+                ) : (
+                  <span>STAGE 02 · OUTCOME &amp; BUSINESS FOCUS LEAVES</span>
+                )}
               </div>
             </div>
 
             <div className="flex items-stretch">
               {/* LEVEL 0: Root Parent Node (Vertically centered at y = 258) */}
-              <div className="w-[175px] xl:w-[215px] h-[516px] shrink-0 flex items-center">
+              <motion.div
+                initial={{ opacity: 0, x: -16, scale: 0.96 }}
+                whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.55, ease: CINEMATIC_EASE }}
+                className="w-[175px] xl:w-[215px] h-[516px] shrink-0 flex items-center"
+              >
                 <div className="relative w-full bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] px-4 py-6">
                   <p className="font-mono-label text-[10px] text-[#D50000] tracking-wider">
                     PARENT COMPANY
@@ -254,12 +288,16 @@ export function VentureNetwork({
                   </p>
 
                   {/* Root Branching Vertex Dot */}
-                  <span
+                  <motion.span
                     aria-hidden="true"
+                    animate={{
+                      scale: selectedVentureId || hoveredVentureId ? 1.2 : 1,
+                    }}
+                    transition={{ duration: 0.28, ease: CINEMATIC_EASE }}
                     className="absolute -right-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#82E575] border-2 border-[#161616] z-10"
                   />
                 </div>
-              </div>
+              </motion.div>
 
               {/* STAGE 1 BRANCHES: Straight Diagonal Probability Tree Limbs (Root -> 6 Ventures) */}
               <div className="w-[64px] xl:w-[96px] h-[516px] shrink-0" aria-hidden="true">
@@ -269,7 +307,7 @@ export function VentureNetwork({
                   className="w-full h-[516px] overflow-visible"
                   preserveAspectRatio="none"
                 >
-                  {/* Unhighlighted Tree Branches */}
+                  {/* Base Tree Branches */}
                   {VENTURES.map((venture, idx) => {
                     const targetY = NODE_Y_CENTERS[idx];
                     const isHighlighted =
@@ -280,21 +318,31 @@ export function VentureNetwork({
                       <motion.path
                         key={venture.id}
                         d={`M 0 ${ROOT_Y} L 100 ${targetY}`}
-                        stroke={
-                          selectedVentureId
-                            ? 'rgba(255, 253, 246, 0.16)'
-                            : 'rgba(255, 253, 246, 0.30)'
-                        }
+                        stroke="#FFFDF6"
                         strokeWidth="1.75"
                         strokeLinecap="round"
-                        initial={{ pathLength: 0, opacity: 0.4 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.5, delay: idx * 0.04, ease: [0.16, 1, 0.3, 1] }}
+                        initial={{ pathLength: 0, strokeOpacity: 0 }}
+                        whileInView={{
+                          pathLength: 1,
+                          strokeOpacity: selectedVentureId ? 0.14 : 0.28,
+                        }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        animate={{
+                          strokeOpacity: selectedVentureId ? 0.14 : 0.28,
+                        }}
+                        transition={{
+                          pathLength: {
+                            duration: 0.65,
+                            delay: 0.1 + idx * 0.055,
+                            ease: CINEMATIC_EASE,
+                          },
+                          strokeOpacity: { duration: 0.32, ease: CINEMATIC_EASE },
+                        }}
                       />
                     );
                   })}
 
-                  {/* Active / Hovered Tree Branch */}
+                  {/* Active / Hovered Tree Branch + Traveling Pulse */}
                   {VENTURES.map((venture, idx) => {
                     const targetY = NODE_Y_CENTERS[idx];
                     const isSelected = selectedVentureId === venture.id;
@@ -302,16 +350,34 @@ export function VentureNetwork({
                     if (!isSelected && !isHovered) return null;
 
                     return (
-                      <motion.path
-                        key={`branch-active-${venture.id}`}
-                        d={`M 0 ${ROOT_Y} L 100 ${targetY}`}
-                        stroke="#82E575"
-                        strokeWidth={isSelected ? 3 : 2.25}
-                        strokeLinecap="round"
-                        initial={{ pathLength: 0.15 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                      />
+                      <g key={`branch-active-group-${venture.id}`}>
+                        <motion.path
+                          key={`branch-active-${venture.id}-${isSelected ? 'sel' : 'hov'}`}
+                          d={`M 0 ${ROOT_Y} L 100 ${targetY}`}
+                          stroke="#82E575"
+                          strokeWidth={isSelected ? 3 : 2.25}
+                          strokeLinecap="round"
+                          initial={{ pathLength: 0.08, opacity: 0.4 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{ duration: 0.42, ease: CINEMATIC_EASE }}
+                        />
+                        {isSelected && (
+                          <motion.path
+                            key={`branch-pulse-${venture.id}`}
+                            d={`M 0 ${ROOT_Y} L 100 ${targetY}`}
+                            stroke="#FFFDF6"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            initial={{ pathLength: 0.18, pathOffset: 0, opacity: 0 }}
+                            animate={{
+                              pathLength: 0.18,
+                              pathOffset: 0.85,
+                              opacity: [0, 0.95, 0],
+                            }}
+                            transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
+                          />
+                        )}
+                      </g>
                     );
                   })}
                 </svg>
@@ -323,13 +389,26 @@ export function VentureNetwork({
                 aria-label="Al Jabin Corporation venture tree branches"
                 className="w-[232px] xl:w-[270px] h-[516px] shrink-0 flex flex-col gap-[12px]"
               >
-                {VENTURES.map((venture) => {
+                {VENTURES.map((venture, idx) => {
                   const isSelected = selectedVentureId === venture.id;
                   const isHovered = hoveredVentureId === venture.id;
+                  const isDimmed = Boolean(selectedVentureId) && !isSelected && !isHovered;
 
                   return (
-                    <div key={venture.id} role="listitem" className="relative h-[76px] shrink-0">
-                      <button
+                    <motion.div
+                      key={venture.id}
+                      role="listitem"
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.2 }}
+                      transition={{
+                        duration: 0.45,
+                        delay: 0.18 + idx * 0.055,
+                        ease: CINEMATIC_EASE,
+                      }}
+                      className="relative h-[76px] shrink-0"
+                    >
+                      <motion.button
                         type="button"
                         onClick={() => handleToggleNode(venture.id)}
                         onMouseEnter={() => setHoveredVentureId(venture.id)}
@@ -338,16 +417,23 @@ export function VentureNetwork({
                         aria-label={`${venture.name} — ${venture.industry}. ${
                           isSelected ? 'Collapse branch outcomes' : 'Expand branch outcomes'
                         }`}
-                        className={`relative w-full h-[76px] rounded-2xl px-3.5 flex items-center justify-between gap-2.5 text-left transition-all duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82E575] ${
+                        animate={{
+                          x: isSelected ? 4 : isHovered ? 2 : 0,
+                          opacity: isDimmed ? 0.56 : 1,
+                        }}
+                        transition={{ duration: 0.28, ease: CINEMATIC_EASE }}
+                        className={`relative w-full h-[76px] rounded-2xl px-3.5 flex items-center justify-between gap-2.5 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82E575] ${
                           isSelected
                             ? 'bg-[#004C41] text-[#FFFDF6] border-2 border-[#82E575]'
                             : 'bg-[#FFFDF6]/[0.06] text-[#FFFDF6] border border-[#FFFDF6]/20 hover:bg-[#FFFDF6]/[0.12] hover:border-[#82E575]/70'
                         }`}
                       >
                         {/* Left Input Vertex Dot */}
-                        <span
+                        <motion.span
                           aria-hidden="true"
-                          className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-[#161616] transition-colors duration-150 ${
+                          animate={{ scale: isSelected || isHovered ? 1.2 : 1 }}
+                          transition={{ duration: 0.22, ease: CINEMATIC_EASE }}
+                          className={`absolute -left-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-[#161616] transition-colors duration-200 ${
                             isSelected || isHovered ? 'bg-[#82E575]' : 'bg-[#FFFDF6]/50'
                           }`}
                         />
@@ -362,7 +448,7 @@ export function VentureNetwork({
                               {venture.number}. {venture.name}
                             </span>
                             <span
-                              className={`block mt-0.5 font-mono-label text-[10px] leading-tight truncate ${
+                              className={`block mt-0.5 font-mono-label text-[10px] leading-tight truncate transition-colors duration-200 ${
                                 isSelected ? 'text-[#82E575]' : 'text-[#FFFDF6]/65'
                               }`}
                             >
@@ -372,20 +458,22 @@ export function VentureNetwork({
                         </div>
 
                         <ChevronRight
-                          className={`w-4 h-4 shrink-0 transition-transform duration-150 ${
+                          className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
                             isSelected ? 'text-[#82E575] translate-x-0.5' : 'text-[#FFFDF6]/50'
                           }`}
                         />
 
                         {/* Right Output Vertex Dot */}
-                        <span
+                        <motion.span
                           aria-hidden="true"
-                          className={`absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-[#161616] transition-colors duration-150 ${
+                          animate={{ scale: isSelected ? 1.25 : 1 }}
+                          transition={{ duration: 0.22, ease: CINEMATIC_EASE }}
+                          className={`absolute -right-1.5 top-1/2 -translate-y-1/2 w-3 h-3 rounded-full border-2 border-[#161616] transition-colors duration-200 ${
                             isSelected || isHovered ? 'bg-[#82E575]' : 'bg-[#FFFDF6]/35'
                           }`}
                         />
-                      </button>
-                    </div>
+                      </motion.button>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -399,20 +487,36 @@ export function VentureNetwork({
                   preserveAspectRatio="none"
                 >
                   {activeVenture && activeIndex >= 0 ? (
-                    <>
-                      {/* Branch to Venture Overview & Action Card */}
+                    <g key={`sub-group-${activeVenture.id}`}>
+                      {/* Primary Branch to Venture Overview & Action Card */}
                       <motion.path
                         key={`sub-summary-${activeVenture.id}`}
                         d={`M 0 ${NODE_Y_CENTERS[activeIndex]} L 100 ${SUMMARY_CARD_CENTER_Y}`}
                         stroke="#82E575"
                         strokeWidth="2.75"
                         strokeLinecap="round"
-                        initial={{ pathLength: 0 }}
-                        animate={{ pathLength: 1 }}
-                        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                        initial={{ pathLength: 0, opacity: 0.35 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.42, delay: 0.05, ease: CINEMATIC_EASE }}
                       />
 
-                      {/* Branches to Each Business Focus Leaf */}
+                      {/* Traveling Highlight Pulse on Primary Stage-2 Branch */}
+                      <motion.path
+                        key={`sub-summary-pulse-${activeVenture.id}`}
+                        d={`M 0 ${NODE_Y_CENTERS[activeIndex]} L 100 ${SUMMARY_CARD_CENTER_Y}`}
+                        stroke="#FFFDF6"
+                        strokeWidth="2.4"
+                        strokeLinecap="round"
+                        initial={{ pathLength: 0.2, pathOffset: 0, opacity: 0 }}
+                        animate={{
+                          pathLength: 0.2,
+                          pathOffset: 0.85,
+                          opacity: [0, 0.95, 0],
+                        }}
+                        transition={{ duration: 0.58, delay: 0.14, ease: CINEMATIC_EASE }}
+                      />
+
+                      {/* Staggered Branches to Each Business Focus Leaf */}
                       {focusCenters.map((targetY, leafIdx) => (
                         <motion.path
                           key={`sub-leaf-${activeVenture.id}-${leafIdx}`}
@@ -420,28 +524,42 @@ export function VentureNetwork({
                           stroke="#82E575"
                           strokeWidth="2"
                           strokeLinecap="round"
-                          initial={{ pathLength: 0 }}
-                          animate={{ pathLength: 1 }}
+                          initial={{ pathLength: 0, opacity: 0.3 }}
+                          animate={{ pathLength: 1, opacity: 0.92 }}
                           transition={{
-                            duration: 0.25,
-                            delay: 0.04 * (leafIdx + 1),
-                            ease: [0.16, 1, 0.3, 1],
+                            duration: 0.38,
+                            delay: 0.1 + leafIdx * 0.055,
+                            ease: CINEMATIC_EASE,
                           }}
                         />
                       ))}
-                    </>
+                    </g>
                   ) : (
                     /* Subtle Dotted Preview Stems When Collapsed */
                     VENTURES.map((venture, idx) => {
                       const isHovered = hoveredIndex === idx;
                       return (
-                        <path
+                        <motion.path
                           key={`preview-stem-${venture.id}`}
                           d={`M 0 ${NODE_Y_CENTERS[idx]} L 100 ${ROOT_Y}`}
-                          stroke={isHovered ? '#82E575' : 'rgba(255, 253, 246, 0.16)'}
-                          strokeWidth={isHovered ? 2 : 1.25}
+                          stroke={isHovered ? '#82E575' : '#FFFDF6'}
                           strokeDasharray={isHovered ? undefined : '4 5'}
                           strokeLinecap="round"
+                          initial={{ pathLength: 0, strokeOpacity: 0 }}
+                          whileInView={{ pathLength: 1, strokeOpacity: 0.15 }}
+                          viewport={{ once: true, amount: 0.2 }}
+                          animate={{
+                            strokeOpacity: isHovered ? 0.85 : 0.15,
+                            strokeWidth: isHovered ? 2.25 : 1.25,
+                          }}
+                          transition={{
+                            pathLength: {
+                              duration: 0.55,
+                              delay: 0.28 + idx * 0.04,
+                              ease: CINEMATIC_EASE,
+                            },
+                            strokeOpacity: { duration: 0.24, ease: CINEMATIC_EASE },
+                          }}
                         />
                       );
                     })
@@ -455,16 +573,24 @@ export function VentureNetwork({
                   {activeVenture ? (
                     <motion.div
                       key={`stage2-${activeVenture.id}`}
-                      initial={{ opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -8 }}
-                      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0, x: -12 }}
+                      transition={{ duration: 0.22, ease: CINEMATIC_EASE }}
                       className="h-[516px] flex flex-col justify-between"
                     >
                       {/* Top Outcome Summary & CTA Node (228px) */}
-                      <div className="relative h-[228px] bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] p-5 flex flex-col justify-between">
-                        <span
+                      <motion.div
+                        initial={{ opacity: 0, x: 18, scale: 0.985 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        transition={{ duration: 0.44, delay: 0.1, ease: CINEMATIC_EASE }}
+                        className="relative h-[228px] bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] p-5 flex flex-col justify-between"
+                      >
+                        <motion.span
                           aria-hidden="true"
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          transition={{ duration: 0.28, delay: 0.16, ease: CINEMATIC_EASE }}
                           className="absolute -left-2 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-[#82E575] border-2 border-[#161616]"
                         />
 
@@ -525,7 +651,7 @@ export function VentureNetwork({
                             <ArrowRight className="w-4 h-4" />
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
 
                       {/* Bottom Focus Area Leaf Branches (276px exact height) */}
                       <div
@@ -534,14 +660,28 @@ export function VentureNetwork({
                         }`}
                       >
                         {activeVenture.focus.map((item, idx) => (
-                          <div
+                          <motion.div
                             key={item.title}
+                            initial={{ opacity: 0, x: 16 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{
+                              duration: 0.36,
+                              delay: 0.16 + idx * 0.055,
+                              ease: CINEMATIC_EASE,
+                            }}
                             className={`relative bg-[#FFFDF6] text-[#161616] rounded-xl px-4 border border-[#161616]/15 flex items-center justify-between gap-3 ${
                               activeVenture.focus.length === 5 ? 'h-[48px]' : 'h-[60px]'
                             }`}
                           >
-                            <span
+                            <motion.span
                               aria-hidden="true"
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              transition={{
+                                duration: 0.24,
+                                delay: 0.2 + idx * 0.055,
+                                ease: CINEMATIC_EASE,
+                              }}
                               className="absolute -left-1.5 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#82E575] border-2 border-[#161616]"
                             />
 
@@ -557,7 +697,7 @@ export function VentureNetwork({
                             <span className="font-mono-label text-[10px] text-[#004C41] shrink-0">
                               {activeVenture.number}.{idx + 1}
                             </span>
-                          </div>
+                          </motion.div>
                         ))}
                       </div>
                     </motion.div>
@@ -565,10 +705,10 @@ export function VentureNetwork({
                     /* Initial Collapsed Guide Node Centered at y = 258 */
                     <motion.div
                       key="stage2-empty"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.18 }}
+                      initial={{ opacity: 0, x: 12 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -10 }}
+                      transition={{ duration: 0.36, ease: CINEMATIC_EASE }}
                       className="h-[516px] flex items-center"
                     >
                       <div className="relative w-full rounded-2xl border border-dashed border-[#FFFDF6]/25 bg-[#FFFDF6]/[0.03] p-7">
@@ -605,7 +745,13 @@ export function VentureNetwork({
           {/* ================= TABLET & MOBILE VERTICAL TREE DIAGRAM ================= */}
           <div className="lg:hidden">
             {/* Root Parent Node */}
-            <div className="relative bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] p-4 sm:p-5">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.45, ease: CINEMATIC_EASE }}
+              className="relative bg-[#F4EFE6] text-[#161616] rounded-2xl border-2 border-[#82E575] p-4 sm:p-5"
+            >
               <p className="font-mono-label text-[10px] sm:text-[11px] text-[#D50000]">
                 ROOT · PARENT COMPANY
               </p>
@@ -619,25 +765,36 @@ export function VentureNetwork({
                 aria-hidden="true"
                 className="absolute -bottom-2 left-2 sm:left-4 w-3.5 h-3.5 rounded-full bg-[#82E575] border-2 border-[#161616]"
               />
-            </div>
+            </motion.div>
 
             {/* Vertical Tree Trunk + 6 Venture Branches */}
             <div className="relative pl-4 sm:pl-8 mt-4 space-y-2.5 sm:space-y-3 border-l-2 border-[#FFFDF6]/25 ml-2 sm:ml-4">
-              {VENTURES.map((venture) => {
+              {VENTURES.map((venture, idx) => {
                 const isSelected = selectedVentureId === venture.id;
 
                 return (
-                  <div key={venture.id} className="relative">
+                  <motion.div
+                    key={venture.id}
+                    initial={{ opacity: 0, x: -8 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.38,
+                      delay: idx * 0.05,
+                      ease: CINEMATIC_EASE,
+                    }}
+                    className="relative"
+                  >
                     {/* Horizontal Tree Branch Connector */}
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-4 sm:-left-8 top-8 w-4 sm:w-8 h-0.5 transition-colors duration-150 ${
+                      className={`absolute -left-4 sm:-left-8 top-8 w-4 sm:w-8 h-0.5 transition-colors duration-200 ${
                         isSelected ? 'bg-[#82E575]' : 'bg-[#FFFDF6]/30'
                       }`}
                     />
                     <span
                       aria-hidden="true"
-                      className={`absolute -left-[21px] sm:-left-[37px] top-[27px] w-2.5 h-2.5 rounded-full border-2 border-[#161616] ${
+                      className={`absolute -left-[21px] sm:-left-[37px] top-[27px] w-2.5 h-2.5 rounded-full border-2 border-[#161616] transition-colors duration-200 ${
                         isSelected ? 'bg-[#82E575]' : 'bg-[#FFFDF6]/50'
                       }`}
                     />
@@ -646,7 +803,7 @@ export function VentureNetwork({
                       type="button"
                       onClick={() => handleToggleNode(venture.id)}
                       aria-expanded={isSelected}
-                      className={`w-full min-h-[64px] rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 text-left transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82E575] ${
+                      className={`w-full min-h-[64px] rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-3 text-left transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#82E575] ${
                         isSelected
                           ? 'bg-[#004C41] text-[#FFFDF6] border-2 border-[#82E575]'
                           : 'bg-[#FFFDF6]/[0.06] text-[#FFFDF6] border border-[#FFFDF6]/20 hover:bg-[#FFFDF6]/[0.12]'
@@ -671,7 +828,7 @@ export function VentureNetwork({
                       </div>
 
                       <ChevronDown
-                        className={`w-5 h-5 shrink-0 transition-transform duration-150 ${
+                        className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
                           isSelected ? 'rotate-180 text-[#82E575]' : 'text-[#FFFDF6]/60'
                         }`}
                       />
@@ -686,12 +843,12 @@ export function VentureNetwork({
                         />
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

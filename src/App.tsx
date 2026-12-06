@@ -37,6 +37,19 @@ function parseRouteFromHash(): PageRoute {
     }
   }
 
+  // Fallback for direct clean URL paths on Vercel (e.g. /about, /sable)
+  const pathname = window.location.pathname.replace(/\/+$/, '');
+  if (pathname === '/about') return { type: 'about' };
+  if (pathname === '/leadership') return { type: 'leadership' };
+  if (pathname === '/contact') return { type: 'contact' };
+
+  if (pathname.startsWith('/')) {
+    const pathCandidate = pathname.slice(1) as VentureId;
+    if (VALID_VENTURE_IDS.has(pathCandidate)) {
+      return { type: 'venture', ventureId: pathCandidate };
+    }
+  }
+
   return { type: 'home' };
 }
 
