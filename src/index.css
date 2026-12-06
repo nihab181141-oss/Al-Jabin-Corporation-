@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", sans-serif;
+  --font-condensed: "Roboto Condensed", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --color-charcoal: #161616;
+  --color-cream: #F4EFE6;
+  --color-forest: #004C41;
+  --color-crimson: #D50000;
+  --color-lime: #82E575;
+  --color-offwhite: #FFFDF6;
+  --color-purewhite: #FFFFFF;
+}
+
+@layer base {
+  html,
+  body {
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    background-color: #161616;
+    color: #FFFDF6;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html,
+    body {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-condensed {
+  font-family: var(--font-condensed);
+}
+
+.font-mono-label {
+  font-family: var(--font-mono);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
