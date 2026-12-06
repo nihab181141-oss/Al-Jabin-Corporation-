@@ -107,7 +107,7 @@ export default function App() {
     const nextRoute: PageRoute = { type: target };
     setRoute(nextRoute);
 
-    const hashPath = target === 'home' ? window.location.pathname : `#/${target}`;
+    const hashPath = target === 'home' ? '/' : `#/${target}`;
     window.history.pushState(null, '', hashPath);
 
     if (scrollSelector) {
@@ -180,21 +180,43 @@ export default function App() {
                 onSelectVenture={handleSelectVenture}
               />
               <VisionSection />
+              <VentureNetwork
+                selectedVentureId={selectedNetworkVentureId}
+                onSelectVentureNode={handleNetworkNodeSelect}
+                onOpenVenturePage={handleSelectVenture}
+                onExploreAllVentures={() => navigateToPage('home', '#ventures')}
+              />
             </>
           )}
 
           {route.type === 'leadership' && (
-            <LeadershipSection
-              onBackHome={() => navigateToPage('home')}
-              onContact={() => navigateToPage('contact')}
-            />
+            <>
+              <LeadershipSection
+                onBackHome={() => navigateToPage('home')}
+                onContact={() => navigateToPage('contact')}
+              />
+              <VentureNetwork
+                selectedVentureId={selectedNetworkVentureId}
+                onSelectVentureNode={handleNetworkNodeSelect}
+                onOpenVenturePage={handleSelectVenture}
+                onExploreAllVentures={() => navigateToPage('home', '#ventures')}
+              />
+            </>
           )}
 
           {route.type === 'contact' && (
-            <ContactSection
-              preselectedTarget={contactTarget}
-              onBackHome={() => navigateToPage('home')}
-            />
+            <>
+              <ContactSection
+                preselectedTarget={contactTarget}
+                onBackHome={() => navigateToPage('home')}
+              />
+              <VentureNetwork
+                selectedVentureId={selectedNetworkVentureId}
+                onSelectVentureNode={handleNetworkNodeSelect}
+                onOpenVenturePage={handleSelectVenture}
+                onExploreAllVentures={() => navigateToPage('home', '#ventures')}
+              />
+            </>
           )}
 
           {route.type === 'venture' && activeVenture && (
